@@ -1,11 +1,13 @@
 package main
 
 import (
+	"log"
 	"net/http"
 	"strings"
 
-	assetfs "github.com/elazarl/go-bindata-assetfs"
 	"github.com/gin-gonic/contrib/static"
+
+	assetfs "github.com/elazarl/go-bindata-assetfs"
 	"github.com/gin-gonic/gin"
 )
 
@@ -17,8 +19,7 @@ func (b *binaryFileSystem) Open(name string) (http.File, error) {
 	return b.fs.Open(name)
 }
 
-func (b *binaryFileSystem) Exists(prefix string, filepath string) bool {
-
+func (b *binaryFileSystem) Exists(prefix, filepath string) bool {
 	if p := strings.TrimPrefix(filepath, prefix); len(p) < len(filepath) {
 		if _, err := b.fs.Open(p); err != nil {
 			return false
@@ -29,7 +30,7 @@ func (b *binaryFileSystem) Exists(prefix string, filepath string) bool {
 }
 
 func BinaryFileSystem(root string) *binaryFileSystem {
-	fs := &assetfs.AssetFS{Asset, AssetDir, AssetInfo, root}
+	fs := &assetfs.AssetFS{Asset: Asset, AssetDir: AssetDir, AssetInfo: AssetInfo, Prefix: root}
 	return &binaryFileSystem{
 		fs,
 	}
@@ -38,7 +39,6 @@ func BinaryFileSystem(root string) *binaryFileSystem {
 // Usage
 // $ go-bindata data/
 // $ go build && ./bindata
-//
 func main() {
 	r := gin.Default()
 
@@ -47,5 +47,5 @@ func main() {
 		c.String(200, "test")
 	})
 	// Listen and Server in 0.0.0.0:8080
-	r.Run(":8080")
+	log.Fatal(r.Run(":8080"))
 }

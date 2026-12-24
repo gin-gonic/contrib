@@ -23,11 +23,12 @@ type DeleteSupported interface {
 }
 
 // It defines
-//   POST: /path
-//   GET:  /path
-//   PUT:  /path/:id
-//   POST: /path/:id
-func CRUD(group *gin.RouterGroup, path string, resource interface{}) {
+//
+//	POST: /path
+//	GET:  /path
+//	PUT:  /path/:id
+//	POST: /path/:id
+func CRUD(group *gin.RouterGroup, path string, resource any) {
 	if resource, ok := resource.(CreateSupported); ok {
 		group.POST(path, resource.CreateHandler)
 	}

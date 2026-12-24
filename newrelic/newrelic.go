@@ -10,7 +10,7 @@ import (
 
 var agent *gorelic.Agent
 
-func NewRelic(license string, appname string, verbose bool) gin.HandlerFunc {
+func NewRelic(license, appname string, verbose bool) gin.HandlerFunc {
 	agent = gorelic.NewAgent()
 	agent.NewrelicLicense = license
 
@@ -19,7 +19,7 @@ func NewRelic(license string, appname string, verbose bool) gin.HandlerFunc {
 	agent.Verbose = verbose
 
 	agent.NewrelicName = appname
-	agent.Run()
+	_ = agent.Run()
 
 	return func(c *gin.Context) {
 		startTime := time.Now()

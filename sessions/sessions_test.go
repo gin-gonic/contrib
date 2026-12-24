@@ -1,11 +1,12 @@
 package sessions
 
 import (
-	"github.com/gin-gonic/gin"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/gin-gonic/gin"
 )
 
 type storeFactory func(*testing.T) Store
@@ -35,11 +36,11 @@ func sessionGetSet(t *testing.T, newStore storeFactory) {
 	})
 
 	res1 := httptest.NewRecorder()
-	req1, _ := http.NewRequest("GET", "/set", nil)
+	req1, _ := http.NewRequest(http.MethodGet, "/set", nil)
 	r.ServeHTTP(res1, req1)
 
 	res2 := httptest.NewRecorder()
-	req2, _ := http.NewRequest("GET", "/get", nil)
+	req2, _ := http.NewRequest(http.MethodGet, "/get", nil)
 	req2.Header.Set("Cookie", res1.Header().Get("Set-Cookie"))
 	r.ServeHTTP(res2, req2)
 }
@@ -72,16 +73,16 @@ func sessionDeleteKey(t *testing.T, newStore storeFactory) {
 	})
 
 	res1 := httptest.NewRecorder()
-	req1, _ := http.NewRequest("GET", "/set", nil)
+	req1, _ := http.NewRequest(http.MethodGet, "/set", nil)
 	r.ServeHTTP(res1, req1)
 
 	res2 := httptest.NewRecorder()
-	req2, _ := http.NewRequest("GET", "/delete", nil)
+	req2, _ := http.NewRequest(http.MethodGet, "/delete", nil)
 	req2.Header.Set("Cookie", res1.Header().Get("Set-Cookie"))
 	r.ServeHTTP(res2, req2)
 
 	res3 := httptest.NewRecorder()
-	req3, _ := http.NewRequest("GET", "/get", nil)
+	req3, _ := http.NewRequest(http.MethodGet, "/get", nil)
 	req3.Header.Set("Cookie", res2.Header().Get("Set-Cookie"))
 	r.ServeHTTP(res3, req3)
 }
@@ -122,16 +123,16 @@ func sessionFlashes(t *testing.T, newStore storeFactory) {
 	})
 
 	res1 := httptest.NewRecorder()
-	req1, _ := http.NewRequest("GET", "/set", nil)
+	req1, _ := http.NewRequest(http.MethodGet, "/set", nil)
 	r.ServeHTTP(res1, req1)
 
 	res2 := httptest.NewRecorder()
-	req2, _ := http.NewRequest("GET", "/flash", nil)
+	req2, _ := http.NewRequest(http.MethodGet, "/flash", nil)
 	req2.Header.Set("Cookie", res1.Header().Get("Set-Cookie"))
 	r.ServeHTTP(res2, req2)
 
 	res3 := httptest.NewRecorder()
-	req3, _ := http.NewRequest("GET", "/check", nil)
+	req3, _ := http.NewRequest(http.MethodGet, "/check", nil)
 	req3.Header.Set("Cookie", res2.Header().Get("Set-Cookie"))
 	r.ServeHTTP(res3, req3)
 }
@@ -167,11 +168,11 @@ func sessionClear(t *testing.T, newStore storeFactory) {
 	})
 
 	res1 := httptest.NewRecorder()
-	req1, _ := http.NewRequest("GET", "/set", nil)
+	req1, _ := http.NewRequest(http.MethodGet, "/set", nil)
 	r.ServeHTTP(res1, req1)
 
 	res2 := httptest.NewRecorder()
-	req2, _ := http.NewRequest("GET", "/check", nil)
+	req2, _ := http.NewRequest(http.MethodGet, "/check", nil)
 	req2.Header.Set("Cookie", res1.Header().Get("Set-Cookie"))
 	r.ServeHTTP(res2, req2)
 }
@@ -200,11 +201,11 @@ func sessionOptions(t *testing.T, newStore storeFactory) {
 		c.String(200, ok)
 	})
 	res1 := httptest.NewRecorder()
-	req1, _ := http.NewRequest("GET", "/domain", nil)
+	req1, _ := http.NewRequest(http.MethodGet, "/domain", nil)
 	r.ServeHTTP(res1, req1)
 
 	res2 := httptest.NewRecorder()
-	req2, _ := http.NewRequest("GET", "/path", nil)
+	req2, _ := http.NewRequest(http.MethodGet, "/path", nil)
 	r.ServeHTTP(res2, req2)
 
 	s := strings.Split(res1.Header().Get("Set-Cookie"), ";")

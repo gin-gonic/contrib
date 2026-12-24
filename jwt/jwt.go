@@ -8,13 +8,17 @@ import (
 
 func Auth(secret string) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		_, err := request.ParseFromRequest(c.Request, request.OAuth2Extractor, func(token *jwt_lib.Token) (interface{}, error) {
-			b := ([]byte(secret))
-			return b, nil
-		}, request.WithParser(jwt_lib.NewParser(jwt_lib.WithIssuedAt())))
-
+		_, err := request.ParseFromRequest(
+			c.Request,
+			request.OAuth2Extractor,
+			func(token *jwt_lib.Token) (any, error) {
+				b := []byte(secret)
+				return b, nil
+			},
+			request.WithParser(jwt_lib.NewParser(jwt_lib.WithIssuedAt())),
+		)
 		if err != nil {
-			c.AbortWithError(401, err)
+			_ = c.AbortWithError(401, err)
 		}
 	}
 }

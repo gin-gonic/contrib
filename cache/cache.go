@@ -4,11 +4,12 @@ import (
 	"bytes"
 	"crypto/sha1"
 	"errors"
-	"github.com/gin-gonic/gin"
 	"io"
 	"net/http"
 	"net/url"
 	"time"
+
+	"github.com/gin-gonic/gin"
 )
 
 const (
@@ -25,10 +26,10 @@ var (
 )
 
 type CacheStore interface {
-	Get(key string, value interface{}) error
-	Set(key string, value interface{}, expire time.Duration) error
-	Add(key string, value interface{}, expire time.Duration) error
-	Replace(key string, data interface{}, expire time.Duration) error
+	Get(key string, value any) error
+	Set(key string, value any, expire time.Duration) error
+	Add(key string, value any, expire time.Duration) error
+	Replace(key string, data any, expire time.Duration) error
 	Delete(key string) error
 	Increment(key string, data uint64) (uint64, error)
 	Decrement(key string, data uint64) (uint64, error)
@@ -50,11 +51,11 @@ type cachedWriter struct {
 	key     string
 }
 
-func urlEscape(prefix string, u string) string {
+func urlEscape(prefix, u string) string {
 	key := url.QueryEscape(u)
 	if len(key) > 200 {
 		h := sha1.New()
-		io.WriteString(h, u)
+		_, _ = io.WriteString(h, u)
 		key = string(h.Sum(nil))
 	}
 	var buffer bytes.Buffer
@@ -64,7 +65,12 @@ func urlEscape(prefix string, u string) string {
 	return buffer.String()
 }
 
-func newCachedWriter(store CacheStore, expire time.Duration, writer gin.ResponseWriter, key string) *cachedWriter {
+func newCachedWriter(
+	store CacheStore,
+	expire time.Duration,
+	writer gin.ResponseWriter,
+	key string,
+) *cachedWriter {
 	return &cachedWriter{writer, 0, false, store, expire, key}
 }
 
@@ -85,7 +91,7 @@ func (w *cachedWriter) Written() bool {
 func (w *cachedWriter) Write(data []byte) (int, error) {
 	ret, err := w.ResponseWriter.Write(data)
 	if err == nil {
-		//cache response
+		// cache response
 		store := w.store
 		val := responseCache{
 			w.status,
@@ -93,9 +99,6 @@ func (w *cachedWriter) Write(data []byte) (int, error) {
 			data,
 		}
 		err = store.Set(w.key, val, w.expire)
-		if err != nil {
-			// need logger
-		}
 	}
 	return ret, err
 }
@@ -109,7 +112,6 @@ func Cache(store *CacheStore) gin.HandlerFunc {
 }
 
 func SiteCache(store CacheStore, expire time.Duration) gin.HandlerFunc {
-
 	return func(c *gin.Context) {
 		var cache responseCache
 		url := c.Request.URL
@@ -123,14 +125,13 @@ func SiteCache(store CacheStore, expire time.Duration) gin.HandlerFunc {
 					c.Writer.Header().Add(k, v)
 				}
 			}
-			c.Writer.Write(cache.data)
+			_, _ = c.Writer.Write(cache.data)
 		}
 	}
 }
 
 // Cache Decorator
 func CachePage(store CacheStore, expire time.Duration, handle gin.HandlerFunc) gin.HandlerFunc {
-
 	return func(c *gin.Context) {
 		var cache responseCache
 		url := c.Request.URL
@@ -147,7 +148,7 @@ func CachePage(store CacheStore, expire time.Duration, handle gin.HandlerFunc) g
 					c.Writer.Header().Add(k, v)
 				}
 			}
-			c.Writer.Write(cache.data)
+			_, _ = c.Writer.Write(cache.data)
 		}
 	}
 }

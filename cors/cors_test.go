@@ -9,13 +9,6 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func performRequest(r http.Handler, method, path string) *httptest.ResponseRecorder {
-	req, _ := http.NewRequest(method, path, nil)
-	w := httptest.NewRecorder()
-	r.ServeHTTP(w, req)
-	return w
-}
-
 func TestBadConfig(t *testing.T) {
 	assert.Panics(t, func() { New(Config{}) })
 	assert.Panics(t, func() {
@@ -55,7 +48,7 @@ func TestDeny0(t *testing.T) {
 	})
 
 	w := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/", nil)
 	req.Header.Set("Origin", "https://example.com")
 	router.ServeHTTP(w, req)
 
@@ -76,7 +69,7 @@ func TestDenyAbortOnError(t *testing.T) {
 	})
 
 	w := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/", nil)
 	req.Header.Set("Origin", "https://example.com")
 	router.ServeHTTP(w, req)
 
@@ -85,20 +78,16 @@ func TestDenyAbortOnError(t *testing.T) {
 }
 
 func TestDeny2(t *testing.T) {
-
 }
-func TestDeny3(t *testing.T) {
 
+func TestDeny3(t *testing.T) {
 }
 
 func TestPasses0(t *testing.T) {
-
 }
 
 func TestPasses1(t *testing.T) {
-
 }
 
 func TestPasses2(t *testing.T) {
-
 }

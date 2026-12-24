@@ -1,9 +1,10 @@
 package cache
 
 import (
-	"github.com/robfig/go-cache"
 	"reflect"
 	"time"
+
+	"github.com/robfig/go-cache"
 )
 
 type InMemoryStore struct {
@@ -14,27 +15,27 @@ func NewInMemoryStore(defaultExpiration time.Duration) *InMemoryStore {
 	return &InMemoryStore{*cache.New(defaultExpiration, time.Minute)}
 }
 
-func (c *InMemoryStore) Get(key string, value interface{}) error {
+func (c *InMemoryStore) Get(key string, value any) error {
 	val, found := c.Cache.Get(key)
 	if !found {
 		return ErrCacheMiss
 	}
 
 	v := reflect.ValueOf(value)
-	if v.Type().Kind() == reflect.Ptr && v.Elem().CanSet() {
+	if v.Type().Kind() == reflect.Pointer && v.Elem().CanSet() {
 		v.Elem().Set(reflect.ValueOf(val))
 		return nil
 	}
 	return ErrNotStored
 }
 
-func (c *InMemoryStore) Set(key string, value interface{}, expires time.Duration) error {
+func (c *InMemoryStore) Set(key string, value any, expires time.Duration) error {
 	// NOTE: go-cache understands the values of DEFAULT and FOREVER
 	c.Cache.Set(key, value, expires)
 	return nil
 }
 
-func (c *InMemoryStore) Add(key string, value interface{}, expires time.Duration) error {
+func (c *InMemoryStore) Add(key string, value any, expires time.Duration) error {
 	err := c.Cache.Add(key, value, expires)
 	if err == cache.ErrKeyExists {
 		return ErrNotStored
@@ -42,7 +43,7 @@ func (c *InMemoryStore) Add(key string, value interface{}, expires time.Duration
 	return err
 }
 
-func (c *InMemoryStore) Replace(key string, value interface{}, expires time.Duration) error {
+func (c *InMemoryStore) Replace(key string, value any, expires time.Duration) error {
 	if err := c.Cache.Replace(key, value, expires); err != nil {
 		return ErrNotStored
 	}
