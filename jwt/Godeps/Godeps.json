@@ -3,8 +3,8 @@
 	"GoVersion": "go1.3",
 	"Deps": [
 		{
-			"ImportPath": "github.com/dgrijalva/jwt-go",
-			"Rev": "5ca80149b9d3f8b863af0e2bb6742e608603bd99"
+			"ImportPath": "github.com/golang-jwt/jwt/v5",
+			"Rev": "2f702c793f349547eac16f36d8827195c4ba142e"
 		},
 		{
 			"ImportPath": "github.com/gin-gonic/gin",
