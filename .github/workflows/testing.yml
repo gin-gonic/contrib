@@ -1,0 +1,69 @@
+name: Lint and Testing
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    strategy:
+      matrix:
+        go: ["1.26", "1.27"]
+    runs-on: ubuntu-latest
+    name: lint @ Go ${{ matrix.go }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ matrix.go }}
+          check-latest: true
+          cache-dependency-path: |
+            go.sum
+            go.tools.sum
+      - name: Run lint
+        run: make install-tools lint
+
+  test:
+    strategy:
+      matrix:
+        go: ["1.26", "1.27"]
+    runs-on: ubuntu-latest
+    name: test @ Go ${{ matrix.go }}
+    # The cache and sessions tests connect to these on localhost.
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      memcached:
+        image: memcached:1.6-alpine
+        ports:
+          - 11211:11211
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ matrix.go }}
+          check-latest: true
+      - name: Run tests
+        run: make test

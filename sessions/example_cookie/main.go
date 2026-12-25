@@ -1,7 +1,10 @@
 package main
 
 import (
+	"log"
+
 	"github.com/gin-gonic/contrib/sessions"
+
 	"github.com/gin-gonic/gin"
 )
 
@@ -18,11 +21,14 @@ func main() {
 			count = 0
 		} else {
 			count = v.(int)
-			count += 1
+			count++
 		}
 		session.Set("count", count)
-		session.Save()
+		if err := session.Save(); err != nil {
+			_ = c.AbortWithError(500, err)
+			return
+		}
 		c.JSON(200, gin.H{"count": count})
 	})
-	r.Run(":8000")
+	log.Fatal(r.Run(":8000"))
 }

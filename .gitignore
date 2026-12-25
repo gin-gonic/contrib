@@ -1,2 +1,5 @@
 */Godeps/*
 !*/Godeps/Godeps.json
+
+# Test coverage
+coverage.txt

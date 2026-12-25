@@ -36,21 +36,21 @@ type Options struct {
 // Session stores the values and optional configuration for a session.
 type Session interface {
 	// Get returns the session value associated to the given key.
-	Get(key interface{}) interface{}
+	Get(key any) any
 	// Set sets the session value associated to the given key.
-	Set(key interface{}, val interface{})
+	Set(key, val any)
 	// Delete removes the session value associated to the given key.
-	Delete(key interface{})
+	Delete(key any)
 	// Clear deletes all values in the session.
 	Clear()
 	// AddFlash adds a flash message to the session.
 	// A single variadic argument is accepted, and it is optional: it defines the flash key.
 	// If not defined "_flash" is used by default.
-	AddFlash(value interface{}, vars ...string)
+	AddFlash(value any, vars ...string)
 	// Flashes returns a slice of flash messages from the session.
 	// A single variadic argument is accepted, and it is optional: it defines the flash key.
 	// If not defined "_flash" is used by default.
-	Flashes(vars ...string) []interface{}
+	Flashes(vars ...string) []any
 	// Options sets configuration for a session.
 	Options(Options)
 	// Save saves all sessions used during the current request.
@@ -75,16 +75,16 @@ type session struct {
 	writer  http.ResponseWriter
 }
 
-func (s *session) Get(key interface{}) interface{} {
+func (s *session) Get(key any) any {
 	return s.Session().Values[key]
 }
 
-func (s *session) Set(key interface{}, val interface{}) {
+func (s *session) Set(key, val any) {
 	s.Session().Values[key] = val
 	s.written = true
 }
 
-func (s *session) Delete(key interface{}) {
+func (s *session) Delete(key any) {
 	delete(s.Session().Values, key)
 	s.written = true
 }
@@ -95,12 +95,12 @@ func (s *session) Clear() {
 	}
 }
 
-func (s *session) AddFlash(value interface{}, vars ...string) {
+func (s *session) AddFlash(value any, vars ...string) {
 	s.Session().AddFlash(value, vars...)
 	s.written = true
 }
 
-func (s *session) Flashes(vars ...string) []interface{} {
+func (s *session) Flashes(vars ...string) []any {
 	s.written = true
 	return s.Session().Flashes(vars...)
 }

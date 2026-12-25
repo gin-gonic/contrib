@@ -1,8 +1,9 @@
 package cache
 
 import (
-	"github.com/garyburd/redigo/redis"
 	"time"
+
+	"github.com/gomodule/redigo/redis"
 )
 
 // Wraps the Redis client to meet the Cache interface.
@@ -12,8 +13,8 @@ type RedisStore struct {
 }
 
 // until redigo supports sharding/clustering, only one host will be in hostList
-func NewRedisCache(host string, password string, defaultExpiration time.Duration) *RedisStore {
-	var pool = &redis.Pool{
+func NewRedisCache(host, password string, defaultExpiration time.Duration) *RedisStore {
+	pool := &redis.Pool{
 		MaxIdle:     5,
 		IdleTimeout: 240 * time.Second,
 		Dial: func() (redis.Conn, error) {
@@ -47,11 +48,11 @@ func NewRedisCache(host string, password string, defaultExpiration time.Duration
 	return &RedisStore{pool, defaultExpiration}
 }
 
-func (c *RedisStore) Set(key string, value interface{}, expires time.Duration) error {
+func (c *RedisStore) Set(key string, value any, expires time.Duration) error {
 	return c.invoke(c.pool.Get().Do, key, value, expires)
 }
 
-func (c *RedisStore) Add(key string, value interface{}, expires time.Duration) error {
+func (c *RedisStore) Add(key string, value any, expires time.Duration) error {
 	conn := c.pool.Get()
 	if exists(conn, key) {
 		return ErrNotStored
@@ -59,7 +60,7 @@ func (c *RedisStore) Add(key string, value interface{}, expires time.Duration) e
 	return c.invoke(conn.Do, key, value, expires)
 }
 
-func (c *RedisStore) Replace(key string, value interface{}, expires time.Duration) error {
+func (c *RedisStore) Replace(key string, value any, expires time.Duration) error {
 	conn := c.pool.Get()
 	if !exists(conn, key) {
 		return ErrNotStored
@@ -72,7 +73,7 @@ func (c *RedisStore) Replace(key string, value interface{}, expires time.Duratio
 	}
 }
 
-func (c *RedisStore) Get(key string, ptrValue interface{}) error {
+func (c *RedisStore) Get(key string, ptrValue any) error {
 	conn := c.pool.Get()
 	defer conn.Close()
 	raw, err := conn.Do("GET", key)
@@ -117,7 +118,7 @@ func (c *RedisStore) Increment(key string, delta uint64) (uint64, error) {
 		if err != nil {
 			return 0, err
 		}
-		var sum int64 = currentVal + int64(delta)
+		sum := currentVal + int64(delta)
 		_, err = conn.Do("SET", key, sum)
 		if err != nil {
 			return 0, err
@@ -155,9 +156,9 @@ func (c *RedisStore) Flush() error {
 	return err
 }
 
-func (c *RedisStore) invoke(f func(string, ...interface{}) (interface{}, error),
-	key string, value interface{}, expires time.Duration) error {
-
+func (c *RedisStore) invoke(f func(string, ...any) (any, error),
+	key string, value any, expires time.Duration,
+) error {
 	switch expires {
 	case DEFAULT:
 		expires = c.defaultExpiration

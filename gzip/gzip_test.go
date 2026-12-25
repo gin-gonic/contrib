@@ -2,7 +2,7 @@ package gzip
 
 import (
 	"compress/gzip"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -10,6 +10,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 const (
@@ -27,29 +28,29 @@ func newServer() *gin.Engine {
 }
 
 func TestGzip(t *testing.T) {
-	req, _ := http.NewRequest("GET", "/", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/", nil)
 	req.Header.Add("Accept-Encoding", "gzip")
 
 	w := httptest.NewRecorder()
 	r := newServer()
 	r.ServeHTTP(w, req)
 
-	assert.Equal(t, w.Code, 200)
-	assert.Equal(t, w.Header().Get("Content-Encoding"), "gzip")
-	assert.Equal(t, w.Header().Get("Vary"), "Accept-Encoding")
-	assert.Equal(t, w.Header().Get("Content-Length"), "0")
-	assert.NotEqual(t, w.Body.Len(), 19)
+	assert.Equal(t, 200, w.Code)
+	assert.Equal(t, "gzip", w.Header().Get("Content-Encoding"))
+	assert.Equal(t, "Accept-Encoding", w.Header().Get("Vary"))
+	assert.Equal(t, "0", w.Header().Get("Content-Length"))
+	assert.NotEqual(t, 19, w.Body.Len())
 
 	gr, err := gzip.NewReader(w.Body)
-	assert.NoError(t, err)
+	require.NoError(t, err)
 	defer gr.Close()
 
-	body, _ := ioutil.ReadAll(gr)
-	assert.Equal(t, string(body), testResponse)
+	body, _ := io.ReadAll(gr)
+	assert.Equal(t, testResponse, string(body))
 }
 
 func TestGzipPNG(t *testing.T) {
-	req, _ := http.NewRequest("GET", "/image.png", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/image.png", nil)
 	req.Header.Add("Accept-Encoding", "gzip")
 
 	router := gin.New()
@@ -61,21 +62,21 @@ func TestGzipPNG(t *testing.T) {
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
 
-	assert.Equal(t, w.Code, 200)
-	assert.Equal(t, w.Header().Get("Content-Encoding"), "")
-	assert.Equal(t, w.Header().Get("Vary"), "")
-	assert.Equal(t, w.Body.String(), "this is a PNG!")
+	assert.Equal(t, 200, w.Code)
+	assert.Empty(t, w.Header().Get("Content-Encoding"))
+	assert.Empty(t, w.Header().Get("Vary"))
+	assert.Equal(t, "this is a PNG!", w.Body.String())
 }
 
 func TestNoGzip(t *testing.T) {
-	req, _ := http.NewRequest("GET", "/", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/", nil)
 
 	w := httptest.NewRecorder()
 	r := newServer()
 	r.ServeHTTP(w, req)
 
-	assert.Equal(t, w.Code, 200)
-	assert.Equal(t, w.Header().Get("Content-Encoding"), "")
-	assert.Equal(t, w.Header().Get("Content-Length"), "19")
-	assert.Equal(t, w.Body.String(), testResponse)
+	assert.Equal(t, 200, w.Code)
+	assert.Empty(t, w.Header().Get("Content-Encoding"))
+	assert.Equal(t, "19", w.Header().Get("Content-Length"))
+	assert.Equal(t, testResponse, w.Body.String())
 }

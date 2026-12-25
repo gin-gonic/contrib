@@ -11,7 +11,6 @@ import (
 )
 
 func Recovery(client *raven.Client, onlyCrashes bool) gin.HandlerFunc {
-
 	return func(c *gin.Context) {
 		defer func() {
 			flags := map[string]string{
@@ -31,7 +30,7 @@ func Recovery(client *raven.Client, onlyCrashes bool) gin.HandlerFunc {
 					packet := raven.NewPacket(item.Error(),
 						&raven.Message{
 							Message: item.Error(),
-							Params:  []interface{}{item.Meta},
+							Params:  []any{item.Meta},
 						},
 						raven.NewHttp(c.Request))
 					client.Capture(packet, flags)

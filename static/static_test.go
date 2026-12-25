@@ -1,7 +1,6 @@
 package static
 
 import (
-	"io/ioutil"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -22,7 +21,7 @@ func performRequest(r http.Handler, method, path string) *httptest.ResponseRecor
 func TestEmptyDirectory(t *testing.T) {
 	// SETUP file
 	testRoot, _ := os.Getwd()
-	f, err := ioutil.TempFile(testRoot, "")
+	f, err := os.CreateTemp(testRoot, "")
 	if err != nil {
 		t.Error(err)
 	}
@@ -44,19 +43,19 @@ func TestEmptyDirectory(t *testing.T) {
 		c.String(200, "this is not printed")
 	})
 	w := performRequest(router, "GET", "/")
-	assert.Equal(t, w.Code, 200)
-	assert.Equal(t, w.Body.String(), "index")
+	assert.Equal(t, 200, w.Code)
+	assert.Equal(t, "index", w.Body.String())
 
 	w = performRequest(router, "GET", "/"+filename)
-	assert.Equal(t, w.Code, 200)
-	assert.Equal(t, w.Body.String(), "Gin Web Framework")
+	assert.Equal(t, 200, w.Code)
+	assert.Equal(t, "Gin Web Framework", w.Body.String())
 
 	w = performRequest(router, "GET", "/"+filename+"a")
-	assert.Equal(t, w.Code, 404)
+	assert.Equal(t, 404, w.Code)
 
 	w = performRequest(router, "GET", "/a")
-	assert.Equal(t, w.Code, 200)
-	assert.Equal(t, w.Body.String(), "a")
+	assert.Equal(t, 200, w.Code)
+	assert.Equal(t, "a", w.Body.String())
 
 	router2 := gin.New()
 	router2.Use(ServeRoot("/static", dir))
@@ -65,22 +64,22 @@ func TestEmptyDirectory(t *testing.T) {
 	})
 
 	w = performRequest(router2, "GET", "/")
-	assert.Equal(t, w.Code, 404)
+	assert.Equal(t, 404, w.Code)
 
 	w = performRequest(router2, "GET", "/static")
-	assert.Equal(t, w.Code, 404)
+	assert.Equal(t, 404, w.Code)
 	router2.GET("/static", func(c *gin.Context) {
 		c.String(200, "index")
 	})
 
 	w = performRequest(router2, "GET", "/static")
-	assert.Equal(t, w.Code, 200)
+	assert.Equal(t, 200, w.Code)
 
 	w = performRequest(router2, "GET", "/"+filename)
-	assert.Equal(t, w.Code, 200)
-	assert.Equal(t, w.Body.String(), "this is printed")
+	assert.Equal(t, 200, w.Code)
+	assert.Equal(t, "this is printed", w.Body.String())
 
 	w = performRequest(router2, "GET", "/static/"+filename)
-	assert.Equal(t, w.Code, 200)
-	assert.Equal(t, w.Body.String(), "Gin Web Framework")
+	assert.Equal(t, 200, w.Code)
+	assert.Equal(t, "Gin Web Framework", w.Body.String())
 }

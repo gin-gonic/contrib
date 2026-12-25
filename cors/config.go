@@ -2,6 +2,7 @@ package cors
 
 import (
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -13,7 +14,6 @@ type settings struct {
 	allowedOrigins    []string
 	allowedMethods    []string
 	allowedHeaders    []string
-	exposedHeaders    []string
 	normalHeaders     http.Header
 	preflightHeaders  http.Header
 }
@@ -40,10 +40,8 @@ func (c *settings) validateOrigin(origin string) (string, bool) {
 	if c.allowedOriginFunc != nil {
 		return origin, c.allowedOriginFunc(origin)
 	}
-	for _, value := range c.allowedOrigins {
-		if value == origin {
-			return origin, true
-		}
+	if slices.Contains(c.allowedOrigins, origin) {
+		return origin, true
 	}
 	return "", false
 }
@@ -95,15 +93,4 @@ func distinct(s []string) []string {
 		}
 	}
 	return s[:len(m)]
-}
-
-func parse(content string) []string {
-	if len(content) == 0 {
-		return nil
-	}
-	parts := strings.Split(content, ",")
-	for i := 0; i < len(parts); i++ {
-		parts[i] = strings.TrimSpace(parts[i])
-	}
-	return parts
 }

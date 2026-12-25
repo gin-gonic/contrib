@@ -2,6 +2,7 @@ package cors
 
 import (
 	"errors"
+	"maps"
 	"net/http"
 	"strings"
 	"time"
@@ -60,13 +61,17 @@ func (c *Config) AddExposedHeaders(headers ...string) {
 
 func (c Config) Validate() error {
 	if c.AllowAllOrigins && (c.AllowOriginFunc != nil || len(c.AllowedOrigins) > 0) {
-		return errors.New("conflict settings: all origins are allowed. AllowOriginFunc or AllowedOrigins is not needed")
+		return errors.New(
+			"conflict settings: all origins are allowed. AllowOriginFunc or AllowedOrigins is not needed",
+		)
 	}
 	if !c.AllowAllOrigins && c.AllowOriginFunc == nil && len(c.AllowedOrigins) == 0 {
 		return errors.New("conflict settings: all origins disabled")
 	}
 	if c.AllowOriginFunc != nil && len(c.AllowedOrigins) > 0 {
-		return errors.New("conflict settings: if a allow origin func is provided, AllowedOrigins is not needed")
+		return errors.New(
+			"conflict settings: if a allow origin func is provided, AllowedOrigins is not needed",
+		)
 	}
 	for _, origin := range c.AllowedOrigins {
 		if !strings.HasPrefix(origin, "http://") && !strings.HasPrefix(origin, "https://") {
@@ -81,7 +86,7 @@ var defaultConfig = Config{
 	AllowAllOrigins: true,
 	AllowedMethods:  []string{"GET", "POST", "PUT", "PATCH", "HEAD"},
 	AllowedHeaders:  []string{"Content-Type"},
-	//ExposedHeaders:   "",
+	// ExposedHeaders:   "",
 	AllowCredentials: false,
 	MaxAge:           12 * time.Hour,
 }
@@ -106,7 +111,7 @@ func New(config Config) gin.HandlerFunc {
 		}
 		origin, valid := s.validateOrigin(origin)
 		if valid {
-			if c.Request.Method == "OPTIONS" {
+			if c.Request.Method == http.MethodOptions {
 				valid = handlePreflight(c, s)
 			} else {
 				valid = handleNormal(c, s)
@@ -131,15 +136,11 @@ func handlePreflight(c *gin.Context, s *settings) bool {
 	if !s.validateHeader(c.Request.Header.Get("Access-Control-Request-Header")) {
 		return false
 	}
-	for key, value := range s.preflightHeaders {
-		c.Writer.Header()[key] = value
-	}
+	maps.Copy(c.Writer.Header(), s.preflightHeaders)
 	return true
 }
 
 func handleNormal(c *gin.Context, s *settings) bool {
-	for key, value := range s.normalHeaders {
-		c.Writer.Header()[key] = value
-	}
+	maps.Copy(c.Writer.Header(), s.normalHeaders)
 	return true
 }

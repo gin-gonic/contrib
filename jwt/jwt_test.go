@@ -9,13 +9,19 @@ import (
 	"github.com/gin-gonic/gin"
 	jwt_lib "github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 const testSecret = "test-secret"
 
-func signToken(t *testing.T, method jwt_lib.SigningMethod, key interface{}, claims jwt_lib.MapClaims) string {
+func signToken(
+	t *testing.T,
+	method jwt_lib.SigningMethod,
+	key any,
+	claims jwt_lib.MapClaims,
+) string {
 	token, err := jwt_lib.NewWithClaims(method, claims).SignedString(key)
-	assert.NoError(t, err)
+	require.NoError(t, err)
 	return token
 }
 
@@ -36,11 +42,56 @@ func TestAuth(t *testing.T) {
 		{"valid access_token parameter", "", "?access_token=" + validToken, http.StatusOK},
 		{"missing token", "", "", http.StatusUnauthorized},
 		{"malformed token", "Bearer not-a-token", "", http.StatusUnauthorized},
-		{"wrong secret", "Bearer " + signToken(t, jwt_lib.SigningMethodHS256, []byte("other"), valid), "", http.StatusUnauthorized},
-		{"expired", "Bearer " + signToken(t, jwt_lib.SigningMethodHS256, []byte(testSecret), jwt_lib.MapClaims{"exp": now.Add(-time.Hour).Unix()}), "", http.StatusUnauthorized},
-		{"not yet valid", "Bearer " + signToken(t, jwt_lib.SigningMethodHS256, []byte(testSecret), jwt_lib.MapClaims{"nbf": now.Add(time.Hour).Unix()}), "", http.StatusUnauthorized},
-		{"issued in the future", "Bearer " + signToken(t, jwt_lib.SigningMethodHS256, []byte(testSecret), jwt_lib.MapClaims{"iat": now.Add(time.Hour).Unix()}), "", http.StatusUnauthorized},
-		{"unsigned", "Bearer " + signToken(t, jwt_lib.SigningMethodNone, jwt_lib.UnsafeAllowNoneSignatureType, valid), "", http.StatusUnauthorized},
+		{
+			"wrong secret",
+			"Bearer " + signToken(t, jwt_lib.SigningMethodHS256, []byte("other"), valid),
+			"",
+			http.StatusUnauthorized,
+		},
+		{
+			"expired",
+			"Bearer " + signToken(
+				t,
+				jwt_lib.SigningMethodHS256,
+				[]byte(testSecret),
+				jwt_lib.MapClaims{"exp": now.Add(-time.Hour).Unix()},
+			),
+			"",
+			http.StatusUnauthorized,
+		},
+		{
+			"not yet valid",
+			"Bearer " + signToken(
+				t,
+				jwt_lib.SigningMethodHS256,
+				[]byte(testSecret),
+				jwt_lib.MapClaims{"nbf": now.Add(time.Hour).Unix()},
+			),
+			"",
+			http.StatusUnauthorized,
+		},
+		{
+			"issued in the future",
+			"Bearer " + signToken(
+				t,
+				jwt_lib.SigningMethodHS256,
+				[]byte(testSecret),
+				jwt_lib.MapClaims{"iat": now.Add(time.Hour).Unix()},
+			),
+			"",
+			http.StatusUnauthorized,
+		},
+		{
+			"unsigned",
+			"Bearer " + signToken(
+				t,
+				jwt_lib.SigningMethodNone,
+				jwt_lib.UnsafeAllowNoneSignatureType,
+				valid,
+			),
+			"",
+			http.StatusUnauthorized,
+		},
 	}
 
 	for _, tt := range tests {
@@ -53,8 +104,8 @@ func TestAuth(t *testing.T) {
 				c.Status(http.StatusOK)
 			})
 
-			req, err := http.NewRequest("GET", "/"+tt.query, nil)
-			assert.NoError(t, err)
+			req, err := http.NewRequest(http.MethodGet, "/"+tt.query, nil)
+			require.NoError(t, err)
 			if tt.header != "" {
 				req.Header.Set("Authorization", tt.header)
 			}

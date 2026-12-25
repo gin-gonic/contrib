@@ -11,7 +11,7 @@ import (
 
 type ServeFileSystem interface {
 	http.FileSystem
-	Exists(prefix string, path string) bool
+	Exists(prefix, path string) bool
 }
 
 type localFileSystem struct {
@@ -28,7 +28,7 @@ func LocalFile(root string, indexes bool) *localFileSystem {
 	}
 }
 
-func (l *localFileSystem) Exists(prefix string, filepath string) bool {
+func (l *localFileSystem) Exists(prefix, filepath string) bool {
 	if p := strings.TrimPrefix(filepath, prefix); len(p) < len(filepath) {
 		name := path.Join(l.root, p)
 		stats, err := os.Stat(name)

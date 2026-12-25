@@ -1,11 +1,12 @@
 package secure
 
 import (
-	"github.com/gin-gonic/gin"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
 	"testing"
+
+	"github.com/gin-gonic/gin"
 )
 
 const (
@@ -23,11 +24,11 @@ func newServer(options Options) *gin.Engine {
 
 func TestNoConfig(t *testing.T) {
 	s := newServer(Options{
-	// Intentionally left blank.
+		// Intentionally left blank.
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "http://example.com/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "http://example.com/foo", nil)
 
 	s.ServeHTTP(res, req)
 
@@ -41,7 +42,7 @@ func TestNoAllowHosts(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "www.example.com"
 
 	s.ServeHTTP(res, req)
@@ -56,7 +57,7 @@ func TestGoodSingleAllowHosts(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "www.example.com"
 
 	s.ServeHTTP(res, req)
@@ -71,7 +72,7 @@ func TestBadSingleAllowHosts(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "www.example.com"
 
 	s.ServeHTTP(res, req)
@@ -85,7 +86,7 @@ func TestGoodMultipleAllowHosts(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "sub.example.com"
 
 	s.ServeHTTP(res, req)
@@ -100,7 +101,7 @@ func TestBadMultipleAllowHosts(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "www3.example.com"
 
 	s.ServeHTTP(res, req)
@@ -115,7 +116,7 @@ func TestAllowHostsInDevMode(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "www3.example.com"
 
 	s.ServeHTTP(res, req)
@@ -124,7 +125,6 @@ func TestAllowHostsInDevMode(t *testing.T) {
 }
 
 func TestBadHostHandler(t *testing.T) {
-
 	badHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "BadHost", http.StatusInternalServerError)
 	})
@@ -135,7 +135,7 @@ func TestBadHostHandler(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "www3.example.com"
 
 	s.ServeHTTP(res, req)
@@ -152,7 +152,7 @@ func TestSSL(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "www.example.com"
 	req.URL.Scheme = "https"
 
@@ -168,7 +168,7 @@ func TestSSLInDevMode(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "www.example.com"
 	req.URL.Scheme = "http"
 
@@ -183,7 +183,7 @@ func TestBasicSSL(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "www.example.com"
 	req.URL.Scheme = "http"
 
@@ -200,7 +200,7 @@ func TestBasicSSLWithHost(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "www.example.com"
 	req.URL.Scheme = "http"
 
@@ -216,7 +216,7 @@ func TestBadProxySSL(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "www.example.com"
 	req.URL.Scheme = "http"
 	req.Header.Add("X-Forwarded-Proto", "https")
@@ -234,7 +234,7 @@ func TestCustomProxySSL(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "www.example.com"
 	req.URL.Scheme = "http"
 	req.Header.Add("X-Forwarded-Proto", "https")
@@ -252,7 +252,7 @@ func TestCustomProxySSLInDevMode(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "www.example.com"
 	req.URL.Scheme = "http"
 	req.Header.Add("X-Forwarded-Proto", "http")
@@ -270,7 +270,7 @@ func TestCustomProxyAndHostSSL(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "www.example.com"
 	req.URL.Scheme = "http"
 	req.Header.Add("X-Forwarded-Proto", "https")
@@ -288,7 +288,7 @@ func TestCustomBadProxyAndHostSSL(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "www.example.com"
 	req.URL.Scheme = "http"
 	req.Header.Add("X-Forwarded-Proto", "https")
@@ -308,7 +308,7 @@ func TestCustomBadProxyAndHostSSLWithTempRedirect(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 	req.Host = "www.example.com"
 	req.URL.Scheme = "http"
 	req.Header.Add("X-Forwarded-Proto", "https")
@@ -325,7 +325,7 @@ func TestStsHeader(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 
 	s.ServeHTTP(res, req)
 
@@ -340,7 +340,7 @@ func TestStsHeaderInDevMode(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 
 	s.ServeHTTP(res, req)
 
@@ -355,7 +355,7 @@ func TestStsHeaderWithSubdomain(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 
 	s.ServeHTTP(res, req)
 
@@ -369,7 +369,7 @@ func TestFrameDeny(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 
 	s.ServeHTTP(res, req)
 
@@ -383,7 +383,7 @@ func TestCustomFrameValue(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 
 	s.ServeHTTP(res, req)
 
@@ -398,7 +398,7 @@ func TestCustomFrameValueWithDeny(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 
 	s.ServeHTTP(res, req)
 
@@ -412,7 +412,7 @@ func TestContentNosniff(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 
 	s.ServeHTTP(res, req)
 
@@ -426,7 +426,7 @@ func TestXSSProtection(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 
 	s.ServeHTTP(res, req)
 
@@ -440,7 +440,7 @@ func TestCsp(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 
 	s.ServeHTTP(res, req)
 
@@ -454,7 +454,7 @@ func TestInlineSecure(t *testing.T) {
 	})
 
 	res := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/foo", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/foo", nil)
 
 	s.ServeHTTP(res, req)
 
@@ -463,8 +463,14 @@ func TestInlineSecure(t *testing.T) {
 }
 
 /* Test Helpers */
-func expect(t *testing.T, a interface{}, b interface{}) {
+func expect(t *testing.T, a, b any) {
 	if a != b {
-		t.Errorf("Expected [%v] (type %v) - Got [%v] (type %v)", b, reflect.TypeOf(b), a, reflect.TypeOf(a))
+		t.Errorf(
+			"Expected [%v] (type %v) - Got [%v] (type %v)",
+			b,
+			reflect.TypeOf(b),
+			a,
+			reflect.TypeOf(a),
+		)
 	}
 }

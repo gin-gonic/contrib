@@ -20,7 +20,7 @@ func New() gin.HandlerFunc {
 // Example: os.Stdout, a file opened in write mode, a socket...
 func NewWithWriter(out io.Writer) gin.HandlerFunc {
 	pool := &sync.Pool{
-		New: func() interface{} {
+		New: func() any {
 			buf := new(bytes.Buffer)
 			return buf
 		},
@@ -29,7 +29,7 @@ func NewWithWriter(out io.Writer) gin.HandlerFunc {
 		// Process request
 		c.Next()
 
-		//127.0.0.1 user-identifier frank [10/Oct/2000:13:55:36 -0700] "GET /apache_pb.gif HTTP/1.0" 200 2326
+		// 127.0.0.1 user-identifier frank [10/Oct/2000:13:55:36 -0700] "GET /apache_pb.gif HTTP/1.0" 200 2326
 		w := pool.Get().(*bytes.Buffer)
 		w.Reset()
 		w.WriteString(c.ClientIP())
@@ -47,7 +47,7 @@ func NewWithWriter(out io.Writer) gin.HandlerFunc {
 		w.WriteString(strconv.Itoa(c.Writer.Size()))
 		w.WriteString("\n")
 
-		w.WriteTo(out)
+		_, _ = w.WriteTo(out)
 		pool.Put(w)
 	}
 }

@@ -42,7 +42,7 @@ func (r *Render) AddFromString(name, templateString string) *template.Template {
 	return tmpl
 }
 
-func (r Render) Instance(name string, data interface{}) render.Render {
+func (r Render) Instance(name string, data any) render.Render {
 	return render.HTML{
 		Template: r[name],
 		Data:     data,

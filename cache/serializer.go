@@ -7,7 +7,7 @@ import (
 	"strconv"
 )
 
-func serialize(value interface{}) ([]byte, error) {
+func serialize(value any) ([]byte, error) {
 	if bytes, ok := value.([]byte); ok {
 		return bytes, nil
 	}
@@ -27,13 +27,13 @@ func serialize(value interface{}) ([]byte, error) {
 	return b.Bytes(), nil
 }
 
-func deserialize(byt []byte, ptr interface{}) (err error) {
+func deserialize(byt []byte, ptr any) (err error) {
 	if bytes, ok := ptr.(*[]byte); ok {
 		*bytes = byt
 		return nil
 	}
 
-	if v := reflect.ValueOf(ptr); v.Kind() == reflect.Ptr {
+	if v := reflect.ValueOf(ptr); v.Kind() == reflect.Pointer {
 		switch p := v.Elem(); p.Kind() {
 		case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
 			var i int64
@@ -59,8 +59,5 @@ func deserialize(byt []byte, ptr interface{}) (err error) {
 
 	b := bytes.NewBuffer(byt)
 	decoder := gob.NewDecoder(b)
-	if err = decoder.Decode(ptr); err != nil {
-		return err
-	}
-	return nil
+	return decoder.Decode(ptr)
 }

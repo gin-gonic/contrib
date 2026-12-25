@@ -1,16 +1,16 @@
 package main
 
 import (
+	"log"
 	"time"
 
 	"github.com/gin-gonic/contrib/jwt"
+
 	"github.com/gin-gonic/gin"
 	jwt_lib "github.com/golang-jwt/jwt/v5"
 )
 
-var (
-	mysupersecretpassword = "unicornsAreAwesome"
-)
+var mysupersecretpassword = "unicornsAreAwesome"
 
 func main() {
 	r := gin.Default()
@@ -45,5 +45,5 @@ func main() {
 		c.JSON(200, gin.H{"message": "Hello from private"})
 	})
 
-	r.Run("localhost:8080")
+	log.Fatal(r.Run("localhost:8080"))
 }
