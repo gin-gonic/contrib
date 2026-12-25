@@ -1,6 +1,8 @@
 # gin-gonic/contrib 
 
-[![Build Status](https://travis-ci.org/gin-gonic/contrib.svg)](https://travis-ci.org/gin-gonic/contrib)
+[![Lint and Testing](https://github.com/gin-gonic/contrib/actions/workflows/testing.yml/badge.svg?branch=master)](https://github.com/gin-gonic/contrib/actions/workflows/testing.yml)
+[![Trivy Security Scan](https://github.com/gin-gonic/contrib/actions/workflows/trivy-scan.yml/badge.svg?branch=master)](https://github.com/gin-gonic/contrib/actions/workflows/trivy-scan.yml)
+[![CodeQL](https://github.com/gin-gonic/contrib/actions/workflows/codeql.yml/badge.svg?branch=master)](https://github.com/gin-gonic/contrib/actions/workflows/codeql.yml)
 
 Here you'll find middleware ready to  use with [Gin Framework](https://github.com/gin-gonic/gin). Submit your pull request, either with the package in a folder, or by adding a link to this `README.md`.
 
